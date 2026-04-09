@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LuckyPL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --bg: #08080f;
+            --bg2: #0e0e1a;
+            --card: #141428;
+            --border: rgba(139, 92, 246, 0.12);
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --green: #22c55e;
+            --red: #ef4444;
+            --text: #ffffff;
+            --text2: #7a8599;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-layout { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px; background: var(--bg2); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-top { padding: 22px 18px; border-bottom: 1px solid var(--border); }
+        .sidebar-logo { font-size: 22px; font-weight: 800; background: linear-gradient(135deg, var(--purple), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-list { flex: 1; padding: 14px 10px; list-style: none; overflow-y: auto; }
+        .nav-item { margin-bottom: 2px; }
+        .nav-btn {
+            display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px;
+            background: none; border: none; border-radius: 10px; color: var(--text2); font-size: 14px;
+            font-weight: 500; cursor: pointer; transition: all 0.2s ease; text-align: left;
+        }
+        .nav-btn:hover { background: rgba(139, 92, 246, 0.1); color: var(--text); }
+        .nav-btn.active { background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(59,130,246,0.08)); color: var(--text); }
+        .nav-btn i { width: 20px; text-align: center; font-size: 15px; }
+        .sidebar-bottom { padding: 16px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.25); }
+        .user-box { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+        .user-data { flex: 1; min-width: 0; }
+        .user-name { font-weight: 600; font-size: 13px; }
+        .user-id-text { font-size: 11px; color: var(--text2); }
+        .bal-box { padding: 12px; background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(6,182,212,0.1)); border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+        .bal-label { font-size: 9px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.5px; }
+        .bal-val { font-size: 20px; font-weight: 800; color: var(--cyan); }
+
+        /* MAIN */
+        .main-area {
+            flex: 1; margin-left: 250px; padding: 26px;
+            background: radial-gradient(circle at 12% 88%, rgba(139,92,246,0.05) 0%, transparent 45%),
+                        radial-gradient(circle at 88% 12%, rgba(59,130,246,0.05) 0%, transparent 45%), var(--bg);
+            min-height: 100vh;
+        }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+        
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(145deg, var(--card), #1a1a35); 
+            border-radius: 20px; 
+            border: 1px solid var(--border); 
+            padding: 32px; 
+            margin-bottom: 28px; 
+            text-align: center;
+            position: relative; 
+            overflow: hidden;
+        }
+        .welcome-banner::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(139,92,246,0.1), transparent 30%);
+            animation: welcomeRotate 8s linear infinite;
+        }
+        @keyframes welcomeRotate { to { transform: rotate(360deg); } }
+        .welcome-inner { position: relative; z-index: 2; }
+        .welcome-icon { font-size: 56px; margin-bottom: 16px; animation: welcomeFloat 3s ease-in-out infinite; display: inline-block; }
+        @keyframes welcomeFloat { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-15px) rotate(5deg); } }
+        .welcome-title { font-size: 28px; font-weight: 800; margin-bottom: 10px; background: linear-gradient(135deg, var(--purple), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .welcome-subtitle { font-size: 15px; color: var(--text2); line-height: 1.7; }
+
+        .section-header { margin-bottom: 28px; }
+        .section-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+        .section-sub { font-size: 14px; color: var(--text2); }
+
+        /* GAMES LIST */
+        .games-list { display: flex; flex-direction: column; gap: 14px; max-width: 600px; }
+        .game-row {
+            display: flex; align-items: center; gap: 20px; padding: 20px 24px; background: var(--card);
+            border-radius: 16px; border: 1px solid var(--border); cursor: pointer; transition: all 0.3s ease;
+        }
+        .game-row:hover { border-color: var(--purple); transform: translateX(6px); box-shadow: 0 8px 30px rgba(139, 92, 246, 0.12); }
+        .game-row-icon { width: 60px; height: 60px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+        .game-row:nth-child(1) .game-row-icon { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+        .game-row:nth-child(2) .game-row-icon { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        .game-row:nth-child(3) .game-row-icon { background: linear-gradient(135deg, #0891b2, #0e7490); }
+        .game-row-info { flex: 1; }
+        .game-row-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+        .game-row-desc { font-size: 13px; color: var(--text2); }
+        .game-row-play {
+            padding: 12px 28px; background: linear-gradient(135deg, var(--purple), var(--blue));
+            border: none; border-radius: 10px; color: white; font-weight: 700; font-size: 13px;
+            cursor: pointer; transition: all 0.25s ease; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .game-row-play:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35); }
+
+        /* PROFILE */
+        .profile-grid { display: grid; gap: 18px; }
+        .profile-hero { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 32px; display: flex; align-items: center; gap: 28px; }
+        .profile-avatar-big { width: 90px; height: 90px; border-radius: 20px; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; flex-shrink: 0; }
+        .profile-details h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+        .profile-details-id { color: var(--text2); font-size: 14px; margin-bottom: 10px; }
+        .profile-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(34,197,94,0.12); border-radius: 20px; font-size: 12px; color: var(--green); font-weight: 600; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+        .stat-card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 22px; text-align: center; }
+        .stat-icon-circle { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 22px; }
+        .stat-icon-circle.purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+        .stat-icon-circle.cyan { background: rgba(6,182,212,0.12); color: var(--cyan); }
+        .stat-icon-circle.green { background: rgba(34,197,94,0.12); color: var(--green); }
+        .stat-icon-circle.red { background: rgba(239,68,68,0.12); color: var(--red); }
+        .stat-icon-circle.blue { background: rgba(59,130,246,0.12); color: var(--blue); }
+        .stat-card-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .stat-card-value { font-size: 26px; font-weight: 800; }
+        .stat-card-value.positive { color: var(--green); }
+        .stat-card-value.negative { color: var(--red); }
+
+        /* BONUSES */
+        .bonuses-container { max-width: 550px; }
+        .bonus-card { background: var(--card); border-radius: 18px; border: 1px solid var(--border); padding: 26px; margin-bottom: 16px; }
+        .bonus-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .bonus-title { font-size: 18px; font-weight: 700; }
+        .bonus-amount { font-size: 22px; font-weight: 800; color: var(--cyan); }
+        .bonus-desc { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 18px; }
+        .claim-btn { 
+            width: 100%; padding: 14px; background: linear-gradient(135deg, var(--purple), var(--blue)); 
+            border: none; border-radius: 11px; color: white; font-weight: 700; font-size: 14px; 
+            cursor: pointer; transition: all 0.25s ease; text-transform: uppercase; 
+        }
+        .claim-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35); }
+        .claim-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* GAME PAGES */
+        .game-page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 500; flex-direction: column; }
+        .game-page.active { display: flex; }
+        
+        .game-nav { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 14px 20px; background: var(--bg2); 
+            border-bottom: 1px solid var(--border); flex-shrink: 0; 
+        }
+        .game-nav-left { display: flex; align-items: center; gap: 14px; }
+        .back-btn { 
+            width: 42px; height: 42px; border-radius: 11px; background: var(--card); 
+            border: 1px solid var(--border); color: var(--text); font-size: 17px; 
+            cursor: pointer; display: flex; align-items: center; justify-content: center; 
+            transition: all 0.2s ease; 
+        }
+        .back-btn:hover { background: var(--purple); border-color: var(--purple); }
+        .game-nav-title { font-size: 17px; font-weight: 700; }
+        .game-nav-tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .nav-tag-bal { 
+            padding: 6px 12px; background: rgba(6,182,212,0.1); 
+            border-radius: 8px; border: 1px solid rgba(6,182,212,0.2); 
+            font-size: 13px; font-weight: 700; color: var(--cyan); 
+        }
+        
+        /* Game Content - Two Column Layout */
+        .game-content { 
+            flex: 1; overflow-y: auto; padding: 24px; 
+            display: flex; gap: 24px; 
+        }
+        
+        .game-control-panel {
+            width: 320px; flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+        
+        .game-field-panel {
+            flex: 1;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        /* Control Panel Styles */
+        .bet-panel { 
+            background: var(--card); border-radius: 14px; padding: 18px; 
+            border: 1px solid var(--border); 
+        }
+        .bet-input-wrap { display: flex; gap: 10px; margin-bottom: 10px; }
+        .bet-inp { 
+            flex: 1; padding: 12px 14px; background: var(--bg); 
+            border: 1px solid var(--border); border-radius: 9px; 
+            color: var(--text); font-size: 15px; font-weight: 600; outline: none; 
+        }
+        .bet-inp:focus { border-color: var(--purple); }
+        .chip-row { display: flex; gap: 7px; flex-wrap: wrap; }
+        .chip { 
+            padding: 7px 13px; background: var(--bg); border: 1px solid var(--border); 
+            border-radius: 7px; color: var(--text2); font-size: 12px; font-weight: 600; 
+            cursor: pointer; transition: all 0.2s ease; 
+        }
+        .chip:hover { background: var(--purple); border-color: var(--purple); color: white; }
+        
+        .info-bar { 
+            display: flex; justify-content: space-between; padding: 12px 16px; 
+            background: var(--card); border-radius: 12px; border: 1px solid var(--border); 
+        }
+        .info-item { text-align: center; }
+        .info-item-lbl { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-item-val { font-size: 16px; font-weight: 700; color: var(--cyan); }
+        
+        .msg-bar { 
+            width: 100%; padding: 12px 16px; border-radius: 10px; 
+            text-align: center; font-weight: 600; font-size: 14px; 
+            display: none; 
+        }
+        .msg-bar.show { display: block; }
+        .msg-bar.info { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+        .msg-bar.win { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+        .msg-bar.lose { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+        
+        .btn-row { display: flex; gap: 10px; width: 100%; }
+        .g-btn { 
+            flex: 1; padding: 14px; border-radius: 11px; font-weight: 700; 
+            font-size: 14px; cursor: pointer; transition: all 0.25s ease; border: none; 
+        }
+        .g-btn-start { background: linear-gradient(135deg, var(--green), #16a34a); color: white; }
+        .g-btn-start:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(34,197,94,0.35); }
+        .g-btn-co { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+        .g-btn-co:hover:not(:disabled) { background: rgba(139,92,246,0.15); border-color: var(--purple); }
+        .g-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+        /* TOWER GAME */
+        .tower-board { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 400px; }
+        .t-row { display: flex; gap: 4px; width: 100%; }
+        .t-cell { 
+            flex: 1; aspect-ratio: 1.1; background: var(--card); 
+            border: 2px solid var(--border); border-radius: 8px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 18px; cursor: default; transition: all 0.15s ease; 
+            user-select: none; -webkit-user-select: none; 
+        }
+        .t-cell.clickable { 
+            cursor: pointer !important; border-color: var(--purple) !important; 
+            background: rgba(139, 92, 246, 0.15) !important; 
+        }
+        .t-cell.clickable:hover { 
+            background: rgba(139, 92, 246, 0.35) !important; 
+            transform: scale(1.08); box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3); 
+        }
+        .t-cell.done.ok { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); }
+        .t-cell.done.boom { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5); }
+        .t-cell.locked { opacity: 0.3; pointer-events: none; }
+
+        /* MINES GAME */
+        .mines-opt { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 12px 16px; background: var(--card); border-radius: 11px; 
+            border: 1px solid var(--border); 
+        }
+        .mines-opt label { font-weight: 600; font-size: 14px; }
+        .num-inp { 
+            width: 60px; padding: 8px; background: var(--bg); 
+            border: 1px solid var(--border); border-radius: 7px; 
+            color: var(--text); text-align: center; font-size: 14px; font-weight: 700; 
+        }
+        .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .mini-stat { 
+            padding: 10px; background: var(--card); border-radius: 10px; 
+            border: 1px solid var(--border); text-align: center; 
+        }
+        .mini-stat-lbl { font-size: 9px; color: var(--text2); text-transform: uppercase; }
+        .mini-stat-val { font-size: 16px; font-weight: 700; color: var(--cyan); }
+        .mines-grid { 
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; 
+            width: 100%; max-width: 360px; 
+        }
+        .m-cell { 
+            aspect-ratio: 1; background: var(--card); border: 2px solid var(--border); 
+            border-radius: 9px; display: flex; align-items: center; 
+            justify-content: center; font-size: 22px; cursor: default; 
+            transition: all 0.15s ease; user-select: none; -webkit-user-select: none; 
+        }
+        .m-cell.can { 
+            cursor: pointer !important; border-color: var(--purple) !important; 
+            background: rgba(139, 92, 246, 0.12) !important; 
+        }
+        .m-cell.can:hover { 
+            background: rgba(139, 92, 246, 0.3) !important; 
+            transform: scale(1.06); box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25); 
+        }
+        .m-cell.open.gem { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); pointer-events: none; }
+        .m-cell.open.bomb { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5); pointer-events: none; }
+
+        /* CRASH GAME */
+        .crash-chart-area {
+            background: var(--card); border-radius: 18px; border: 1px solid var(--border);
+            padding: 20px; position: relative; height: 350px; overflow: hidden;
+            width: 100%; max-width: 520px;
+        }
+        
+        .countdown-overlay {
+            position: absolute; inset: 0; background: rgba(8,8,15,0.95);
+            display: flex; align-items: center; justify-content: center; z-index: 20;
+            flex-direction: column; gap: 16px;
+        }
+        .countdown-overlay.hidden { display: none; }
+        .countdown-number {
+            font-size: 120px; font-weight: 900; color: var(--purple);
+            text-shadow: 0 0 60px rgba(139, 92, 246, 0.6);
+            animation: countPulse 1s ease-in-out infinite;
+        }
+        @keyframes countPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .countdown-label { font-size: 18px; color: var(--text2); font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+        
+        .crash-mult-display {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            font-size: 52px; font-weight: 900; z-index: 10; text-align: center;
+        }
+        .crash-mult-display.flying { color: var(--green); text-shadow: 0 0 35px rgba(34,197,94,0.5); }
+        .crash-mult-display.crashed { color: var(--red); text-shadow: 0 0 35px rgba(239,68,68,0.5); }
+        .crash-mult-display.cashed { color: var(--cyan); text-shadow: 0 0 35px rgba(6,182,212,0.5); }
+        
+        .rocket-el { position: absolute; font-size: 36px; z-index: 5; filter: drop-shadow(0 8px 16px rgba(255,140,0,0.6)); transition: left 0.05s linear, top 0.05s linear; }
+        .crash-canvas { width: 100%; height: 100%; }
+        
+        .hist-box { 
+            background: var(--card); border-radius: 13px; 
+            border: 1px solid var(--border); padding: 14px 16px; 
+            width: 100%; 
+        }
+        .hist-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .hist-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+        .h-chip { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .h-chip.hi { background: rgba(34,197,94,0.12); color: var(--green); }
+        .h-chip.md { background: rgba(59,130,246,0.12); color: var(--blue); }
+        .h-chip.lo { background: rgba(239,68,68,0.12); color: var(--red); }
+
+        /* MOBILE */
+        .mobile-top { display: none; position: fixed; top: 0; left: 0; right: 0; height: 56px; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 14px; align-items: center; justify-content: space-between; z-index: 98; }
+        .mob-menu-btn { width: 40px; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .mob-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 97; }
+        .mob-overlay.on { display: block; }
+
+        @media(max-width:1024px){
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-area { margin-left: 0; padding-top: 70px; }
+            .mobile-top { display: flex; }
+            .game-content { flex-direction: column; padding: 16px; }
+            .game-control-panel { width: 100%; }
+            .game-field-panel { min-height: auto; }
+        }
+        @media(max-width:480px){
+            .games-list { gap: 10px; }
+            .game-row { padding: 14px 16px; gap: 14px; }
+            .game-row-icon { width: 48px; height: 48px; font-size: 24px; border-radius: 10px; }
+            .game-row-name { font-size: 15px; }
+            .game-row-play { padding: 10px 20px; font-size: 12px; }
+            .profile-hero { flex-direction: column; text-align: center; padding: 24px; }
+            .crash-chart-area { height: 240px; }
+            .crash-mult-display { font-size: 36px; }
+            .countdown-number { font-size: 80px; }
+            .t-cell { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    <div class="mobile-top">
+        <button class="mob-menu-btn" onclick="toggleMob()"><i class="fas fa-bars"></i></button>
+        <span style="font-weight:700;font-size:17px;">LuckyPL</span>
+        <div style="padding:6px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:13px;color:var(--cyan);" id="mobBalDisp">1.0k</div>
+    </div>
+    <div class="mobile-overlay" id="mobOv" onclick="toggleMob()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sideBar">
+        <div class="sidebar-top"><div class="sidebar-logo">LuckyPL</div></div>
+        <ul class="nav-list" id="navList">
+            <li class="nav-item"><button class="nav-btn active" data-go="gamesPage" onclick="goPage('gamesPage')"><i class="fas fa-gamepad"></i> Игры</button></li>
+            <li class="nav-item"><button class="nav-btn" data-go="profilePage" onclick="goPage('profilePage')"><i class="fas fa-user"></i> Профиль</button></li>
+            <li class="nav-item"><button class="nav-btn" data-go="bonusPage" onclick="goPage('bonusPage')"><i class="fas fa-gift"></i> Бонусы</button></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <div class="user-box">
+                <div class="user-avatar">I</div>
+                <div class="user-data">
+                    <div class="user-name">Игрок</div>
+                    <div class="user-id-text">#<span id="pidDisplay">0000</span></div>
+                </div>
+            </div>
+            <div class="bal-box">
+                <div class="bal-label">Баланс</div>
+                <div class="bal-val" id="sideBalDisp">1.0k</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <!-- GAMES PAGE -->
+        <div class="page-section active" id="gamesPage">
+            <div class="welcome-banner">
+                <div class="welcome-inner">
+                    <div class="welcome-icon">🎮</div>
+                    <h1 class="welcome-title">Добро пожаловать!</h1>
+                    <p class="welcome-subtitle">LuckyPL — игровой бот в сфере Telegram<br>Множество различных игр на удачу и стратегию: Башня, Мины, Краш!</p>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h1 class="section-title">Игры</h1>
+                <p class="section-sub">Выбери игру и начни играть</p>
+            </div>
+            <div class="games-list">
+                <div class="game-row" onclick="launchGame('tower')">
+                    <div class="game-row-icon">🏗️</div>
+                    <div class="game-row-info"><div class="game-row-name">Башня</div><div class="game-row-desc">Пройди 9 этажей, избегая мин. До x10!</div></div>
+                    <button class="game-row-play" onclick="event.stopPropagation(); launchGame('tower');">Играть</button>
+                </div>
+                <div class="game-row" onclick="launchGame('mines')">
+                    <div class="game-row-icon">💣</div>
+                    <div class="game-row-info"><div class="game-row-name">Мины</div><div class="game-row-desc">Открывай клетки 5x5. Избеги мин!</div></div>
+                    <button class="game-row-play" onclick="event.stopPropagation(); launchGame('mines');">Играть</button>
+                </div>
+                <div class="game-row" onclick="launchGame('crash')">
+                    <div class="game-row-icon">🚀</div>
+                    <div class="game-row-info"><div class="game-row-name">Краш</div><div class="game-row-desc">Обратный отсчёт! Ракета летит! Забери до падения!</div></div>
+                    <button class="game-row-play" onclick="event.stopPropagation(); launchGame('crash');">Играть</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div class="page-section" id="profilePage">
+            <div class="section-header"><h1 class="section-title">Профиль</h1><p class="section-sub">Твоя статистика</p></div>
+            <div class="profile-grid">
+                <div class="profile-hero">
+                    <div class="profile-avatar-big">I</div>
+                    <div class="profile-details">
+                        <h2>Игрок</h2>
+                        <div class="profile-details-id">ID: #<span id="profPid">0000</span></div>
+                        <div class="profile-status-badge"><i class="fas fa-circle" style="font-size:7px;"></i> Активен</div>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon-circle purple"><i class="fas fa-coins"></i></div><div class="stat-card-label">Баланс</div><div class="stat-card-value" id="profBal">1.0k</div></div>
+                    <div class="stat-card"><div class="stat-icon-circle cyan"><i class="fas fa-chart-line"></i></div><div class="stat-card-label">Профит</div><div class="stat-card-value" id="profProfit">0</div></div>
+                    <div class="stat-card"><div class="stat-icon-circle blue"><i class="fas fa-gamepad"></i></div><div class="stat-card-label">Всего игр</div><div class="stat-card-value" id="profGames">0</div></div>
+                    <div class="stat-card"><div class="stat-icon-circle green"><i class="fas fa-arrow-up"></i></div><div class="stat-card-label">Выиграно</div><div class="stat-card-value positive" id="profWon">0</div></div>
+                    <div class="stat-card"><div class="stat-icon-circle red"><i class="fas fa-arrow-down"></i></div><div class="stat-card-label">Проиграно</div><div class="stat-card-value negative" id="profLost">0</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BONUSES PAGE -->
+        <div class="page-section" id="bonusPage">
+            <div class="section-header"><h1 class="section-title">Бонусы</h1><p class="section-sub">Забирай бесплатные награды</p></div>
+            <div class="bonuses-container">
+                <div class="bonus-card">
+                    <div class="bonus-header"><div class="bonus-title">🎁 Ежедневный бонус</div><div class="bonus-amount" id="dailyBonusAmt">+<span id="dailyVal">250</span></div></div>
+                    <div class="bonus-desc">Бесплатный бонус каждый день! От 100 до 500 PLN.</div>
+                    <button class="claim-btn" id="claimDailyBtn" onclick="claimDaily()">Забрать бонус</button>
+                </div>
+                <div class="bonus-card">
+                    <div class="bonus-header"><div class="bonus-title">🎰 Первая игра дня</div><div class="bonus-amount">+200</div></div>
+                    <div class="bonus-desc">Сыграй первую игру сегодня!</div>
+                    <button class="claim-btn" id="firstGameBtn" disabled>Сыграйте игру</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- TOWER PAGE -->
+<div class="game-page" id="towerPage">
+    <div class="game-nav">
+        <div class="game-nav-left"><button class="back-btn" onclick="exitGame()"><i class="fas fa-arrow-left"></i></button><span class="game-nav-title">🏗️ Башня</span></div>
+        <div class="nav-tag-bal"><i class="fas fa-wallet"></i> <span id="tBalShow">1.0k</span></div>
+    </div>
+    <div class="game-content" id="towerContent"></div>
+</div>
+
+<!-- MINES PAGE -->
+<div class="game-page" id="minesPage">
+    <div class="game-nav">
+        <div class="game-nav-left"><button class="back-btn" onclick="exitGame()"><i class="fas fa-arrow-left"></i></button><span class="game-nav-title">💣 Мины</span></div>
+        <div class="nav-tag-bal"><i class="fas fa-wallet"></i> <span id="mBalShow">1.0k</span></div>
+    </div>
+    <div class="game-content" id="minesContent"></div>
+</div>
+
+<!-- CRASH PAGE -->
+<div class="game-page" id="crashPage">
+    <div class="game-nav">
+        <div class="game-nav-left"><button class="back-btn" onclick="exitGame()"><i class="fas fa-arrow-left"></i></button><span class="game-nav-title">🚀 Краш</span></div>
+        <div class="nav-tag-bal"><i class="fas fa-wallet"></i> <span id="cBalShow">1.0k</span></div>
+    </div>
+    <div class="game-content" id="crashContent"></div>
+</div>
+
+
+<script>
+// ===================== GLOBAL STATE =====================
+let balance = parseInt(localStorage.getItem('lp_bal')) || 1000;
+let stats = JSON.parse(localStorage.getItem('lp_stats')) || { games: 0, won: 0, lost: 0, profit: 0 };
+let pid = Math.floor(Math.random() * 9000) + 1000;
+
+// ===================== BALANCE FORMATTER =====================
+function formatBal(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+    return num.toString();
+}
+
+// ===================== REFRESH FUNCTIONS =====================
+function refreshAllBalance() {
+    const f = formatBal(balance);
+    document.getElementById('sideBalDisp').textContent = f;
+    document.getElementById('mobBalDisp').textContent = f;
+    document.getElementById('profBal').textContent = f;
+    
+    var tBal = document.getElementById('tBalShow');
+    if(tBal) tBal.textContent = f;
+    
+    var mBal = document.getElementById('mBalShow');
+    if(mBal) mBal.textContent = f;
+    
+    var cBal = document.getElementById('cBalShow');
+    if(cBal) cBal.textContent = f;
+}
+
+function refreshStats() {
+    document.getElementById('profGames').textContent = stats.games;
+    document.getElementById('profWon').textContent = formatBal(stats.won);
+    document.getElementById('profLost').textContent = formatBal(stats.lost);
+    var p = stats.profit;
+    document.getElementById('profProfit').textContent = (p >= 0 ? '+' : '') + formatBal(p);
+    document.getElementById('profProfit').className = 'stat-card-value ' + (p >= 0 ? 'positive' : 'negative');
+}
+
+function saveAll() {
+    localStorage.setItem('lp_bal', balance);
+    localStorage.setItem('lp_stats', JSON.stringify(stats));
+}
+
+// ===================== INITIALIZATION =====================
+document.addEventListener('DOMContentLoaded', function() {
+    // Set player ID
+    document.getElementById('pidDisplay').textContent = pid;
+    document.getElementById('profPid').textContent = pid;
+    document.getElementById('dailyVal').textContent = Math.floor(Math.random() * 400) + 100;
+    
+    // Refresh displays
+    refreshAllBalance();
+    refreshStats();
+    
+    console.log('✅ LuckyPL initialized successfully!');
+});
+
+// ===================== NAVIGATION =====================
+function goPage(id) {
+    // Hide all pages
+    var pages = document.querySelectorAll('.page-section');
+    for(var i = 0; i < pages.length; i++) {
+        pages[i].classList.remove('active');
+    }
+    
+    // Show selected page
+    var targetPage = document.getElementById(id);
+    if(targetPage) {
+        targetPage.classList.add('active');
+    }
+    
+    // Update nav buttons
+    var btns = document.querySelectorAll('.nav-btn');
+    for(var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('active');
+    }
+    
+    var activeBtn = document.querySelector('.nav-btn[data-go="' + id + '"]');
+    if(activeBtn) {
+        activeBtn.classList.add('active');
+    }
+    
+    closeMob();
+}
+
+function toggleMob() {
+    var sidebar = document.getElementById('sideBar');
+    var overlay = document.getElementById('mobOv');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('on');
+}
+
+function closeMob() {
+    var sidebar = document.getElementById('sideBar');
+    var overlay = document.getElementById('mobOv');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('on');
+}
+
+// ===================== BONUSES =====================
+function claimDaily() {
+    var amt = parseInt(document.getElementById('dailyVal').textContent);
+    balance += amt;
+    saveAll();
+    refreshAllBalance();
+    
+    var btn = document.getElementById('claimDailyBtn');
+    btn.disabled = true;
+    btn.textContent = '+' + formatBal(amt) + ' получено!';
+    
+    console.log('🎁 Daily bonus claimed: +' + amt);
+}
+
+// ===================== LAUNCH GAME =====================
+function launchGame(type) {
+    // Hide all main pages
+    var pages = document.querySelectorAll('.page-section');
+    for(var i = 0; i < pages.length; i++) {
+        pages[i].classList.remove('active');
+    }
+    
+    console.log('🚀 Launching game:', type);
+    
+    if(type === 'tower') {
+        buildTowerGame();
+        document.getElementById('towerPage').classList.add('active');
+        var tPlayerId = document.getElementById('tPlayerId');
+        if(tPlayerId) tPlayerId.textContent = pid;
+    }
+    else if(type === 'mines') {
+        buildMinesGame();
+        document.getElementById('minesPage').classList.add('active');
+        var mPlayerId = document.getElementById('mPlayerId');
+        if(mPlayerId) mPlayerId.textContent = pid;
+    }
+    else if(type === 'crash') {
+        buildCrashGame();
+        document.getElementById('crashPage').classList.add('active');
+        var cPlayerId = document.getElementById('cPlayerId');
+        if(cPlayerId) cPlayerId.textContent = pid;
+    }
+}
+
+function exitGame() {
+    stopCrashLoop();
+    
+    // Hide all game pages
+    var gamePages = document.querySelectorAll('.game-page');
+    for(var i = 0; i < gamePages.length; i++) {
+        gamePages[i].classList.remove('active');
+    }
+    
+    goPage('gamesPage');
+}
+
+
+// ============================================================
+// ==================== TOWER GAME ============================
+// ============================================================
+var TR = 9, TC = 5;
+var TMULTS = [1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 7, 10];
+var tState = { bet: 0, level: 0, mines: [], active: false, gameOver: false };
+
+function buildTowerGame() {
+    tState = { bet: 0, level: 0, mines: [], active: false, gameOver: false };
+    
+    var c = document.getElementById('towerContent');
+    if(!c) {
+        console.error('Tower content container not found!');
+        return;
+    }
+    
+    c.innerHTML = '<div class="game-control-panel">' +
+        '<div class="bet-panel">' +
+            '<div class="bet-input-wrap"><input type="number" class="bet-inp" id="tInp" value="10" min="1" max="' + balance + '"></div>' +
+            '<div class="chip-row">' +
+                '<button type="button" class="chip" onclick="setTInp(10)">10</button>' +
+                '<button type="button" class="chip" onclick="setTInp(50)">50</button>' +
+                '<button type="button" class="chip" onclick="setTInp(100)">100</button>' +
+                '<button type="button" class="chip" onclick="setTInp(500)">500</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="info-bar">' +
+            '<div class="info-item"><div class="info-item-lbl">Этаж</div><div class="info-item-val" id="tLvDisp">0/' + TR + '</div></div>' +
+            '<div class="info-item"><div class="info-item-lbl">Мнж</div><div class="info-item-val" id="tMultDisp">x1.00</div></div>' +
+            '<div class="info-item"><div class="info-item-lbl">Выигр</div><div class="info-item-val" id="tPotDisp">0</div></div>' +
+        '</div>' +
+        '<div class="msg-bar info show" id="tMsg">Ставка → Начать → Выбирай клетку</div>' +
+        '<div class="btn-row">' +
+            '<button type="button" class="g-btn g-btn-start" id="tStartBtn" onclick="startTowerGame()">Начать</button>' +
+            '<button type="button" class="g-btn g-btn-co" id="tCashBtn" onclick="cashoutTower()" disabled>Забрать</button>' +
+        '</div>' +
+    '</div>' +
+    '<div class="game-field-panel">' +
+        '<div class="tower-board" id="tBoard"></div>' +
+    '</div>';
+    
+    buildTowerBoard();
+    console.log('🏗️ Tower game built successfully');
+}
+
+function setTInp(v) {
+    var inp = document.getElementById('tInp');
+    if(inp) inp.value = v;
+}
+
+function buildTowerBoard() {
+    var board = document.getElementById('tBoard');
+    if(!board) return;
+    
+    board.innerHTML = '';
+    
+    for(var r = 0; r < TR; r++) {
+        var rowEl = document.createElement('div');
+        rowEl.className = 't-row';
+        
+        for(var c = 0; c < TC; c++) {
+            var cell = document.createElement('div');
+            cell.className = 't-cell';
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+            
+            applyTowerCellState(cell, r, c);
+            rowEl.appendChild(cell);
+        }
+        
+        board.appendChild(rowEl);
+    }
+}
+
+function applyTowerCellState(cell, r, c) {
+    cell.className = 't-cell';
+    cell.innerHTML = '';
+    cell.onclick = null;
+    
+    if(tState.gameOver || !tState.active) {
+        if(r > tState.level) {
+            cell.classList.add('locked');
+        } else if(r < tState.level) {
+            var isMine = tState.mines.some(function(m) { return m.r === r && m.c === c; });
+            cell.classList.add('done', isMine ? 'boom' : 'ok');
+            cell.innerHTML = isMine ? '💥' : '💎';
+        } else if(r === tState.level && tState.active) {
+            cell.classList.add('clickable');
+            (function(row, col) {
+                cell.onclick = function() { handleTowerClick(row, col); };
+            })(r, c);
+        } else {
+            cell.classList.add('locked');
+        }
+    } else if(tState.active) {
+        if(r > tState.level) {
+            cell.classList.add('locked');
+        } else if(r === tState.level) {
+            cell.classList.add('clickable');
+            (function(row, col) {
+                cell.onclick = function() { handleTowerClick(row, col); };
+            })(r, c);
+        } else if(r < tState.level) {
+            var isMine = tState.mines.some(function(m) { return m.r === r && m.c === c; });
+            cell.classList.add('done', isMine ? 'boom' : 'ok');
+            cell.innerHTML = isMine ? '💥' : '💎';
+        }
+    } else {
+        cell.classList.add('locked');
+    }
+}
+
+function startTowerGame() {
+    var inp = parseInt(document.getElementById('tInp').value);
+    
+    if(inp > balance) {
+        showTMsg('Недостаточно!', 'lose');
+        return;
+    }
+    if(inp < 1) return;
+    
+    tState.bet = inp;
+    tState.level = 0;
+    tState.active = true;
+    tState.gameOver = false;
+    tState.mines = [];
+    
+    for(var r = 0; r < TR; r++) {
+        tState.mines.push({ r: r, c: Math.floor(Math.random() * TC) });
+    }
+    
+    balance -= inp;
+    saveAll();
+    refreshAllBalance();
+    
+    var startBtn = document.getElementById('tStartBtn');
+    var cashBtn = document.getElementById('tCashBtn');
+    
+    if(startBtn) startBtn.textContent = 'Новая игра';
+    if(cashBtn) cashBtn.disabled = false;
+    
+    updateTowerInfo();
+    buildTowerBoard();
+    showTMsg('Выбери клетку на 1 этаже!', 'info');
+    
+    console.log('🎮 Tower game started with bet:', inp);
+}
+
+function handleTowerClick(r, c) {
+    if(!tState.active || tState.gameOver) return;
+    
+    var hit = tState.mines.some(function(m) { return m.r === r && m.c === c; });
+    
+    if(hit) {
+        tState.active = false;
+        tState.gameOver = true;
+        showTMsg('💥 БОМБА! -' + formatBal(tState.bet), 'lose');
+        
+        stats.games++;
+        stats.lost += tState.bet;
+        stats.profit -= tState.bet;
+        saveAll();
+        refreshStats();
+        
+        var cashBtn = document.getElementById('tCashBtn');
+        if(cashBtn) cashBtn.disabled = true;
+        
+        buildTowerBoard();
+    } else {
+        tState.level++;
+        updateTowerInfo();
+        
+        if(tState.level >= TR) {
+            tState.active = false;
+            tState.gameOver = true;
+            var win = Math.floor(tState.bet * TMULTS[TR - 1]);
+            
+            balance += win;
+            saveAll();
+            refreshAllBalance();
+            
+            stats.games++;
+            stats.won += win;
+            stats.profit += win - tState.bet;
+            saveAll();
+            refreshStats();
+            
+            showTMsg('🎉 ПОБЕДА! +' + formatBal(win) + ' (x' + TMULTS[TR - 1] + ')', 'win');
+            
+            var cashBtn = document.getElementById('tCashBtn');
+            if(cashBtn) cashBtn.disabled = true;
+            
+            buildTowerBoard();
+        } else {
+            buildTowerBoard();
+            showTMsg('✅ Этаж ' + tState.level + '! Забрать?', 'info');
+        }
+    }
+}
+
+function cashoutTower() {
+    if(!tState.active || tState.level === 0) return;
+    
+    var m = TMULTS[tState.level];
+    var win = Math.floor(tState.bet * m);
+    
+    balance += win;
+    saveAll();
+    refreshAllBalance();
+    
+    stats.games++;
+    stats.won += win;
+    stats.profit += win - tState.bet;
+    saveAll();
+    refreshStats();
+    
+    tState.active = false;
+    tState.gameOver = true;
+    
+    showTMsg('💰 +' + formatBal(win) + ' (x' + m + ')', 'win');
+    
+    var cashBtn = document.getElementById('tCashBtn');
+    if(cashBtn) cashBtn.disabled = true;
+    
+    buildTowerBoard();
+}
+
+function updateTowerInfo() {
+    var m = TMULTS[tState.level];
+    
+    var lvDisp = document.getElementById('tLvDisp');
+    var multDisp = document.getElementById('tMultDisp');
+    var potDisp = document.getElementById('tPotDisp');
+    
+    if(lvDisp) lvDisp.textContent = tState.level + '/' + TR;
+    if(multDisp) multDisp.textContent = 'x' + m.toFixed(2);
+    if(potDisp) potDisp.textContent = formatBal(Math.floor(tState.bet * m));
+}
+
+function showTMsg(txt, tp) {
+    var el = document.getElementById('tMsg');
+    if(el) {
+        el.textContent = txt;
+        el.className = 'msg-bar show ' + tp;
+    }
+}
+
+
+// ============================================================
+// ==================== MINES GAME ============================
+// ============================================================
+var mState = { bet: 0, numMines: 3, minePositions: [], revealed: [], active: false, gameOver: false };
+
+function buildMinesGame() {
+    mState = { bet: 0, numMines: 3, minePositions: [], revealed: [], active: false, gameOver: false };
+    
+    var c = document.getElementById('minesContent');
+    if(!c) {
+        console.error('Mines content container not found!');
+        return;
+    }
+    
+    c.innerHTML = '<div class="game-control-panel">' +
+        '<div class="bet-panel">' +
+            '<div class="bet-input-wrap"><input type="number" class="bet-inp" id="mInp" value="10" min="1" max="' + balance + '"></div>' +
+            '<div class="chip-row">' +
+                '<button type="button" class="chip" onclick="setMInp(10)">10</button>' +
+                '<button type="button" class="chip" onclick="setMInp(50)">50</button>' +
+                '<button type="button" class="chip" onclick="setMInp(100)">100</button>' +
+                '<button type="button" class="chip" onclick="setMInp(500)">500</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="mines-opt"><label>Мин:</label><input type="number" class="num-inp" id="mNumInp" value="3" min="1" max="24"></div>' +
+        '<div class="mini-stats">' +
+            '<div class="mini-stat"><div class="mini-stat-lbl">Открыто</div><div class="mini-stat-val" id="mRevDisp">0</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-lbl">Мнж</div><div class="mini-stat-val" id="mMultDisp">x1.00</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-lbl">Выигр</div><div class="mini-stat-val" id="mPotDisp">0</div></div>' +
+        '</div>' +
+        '<div class="msg-bar info show" id="mMsg">Нажми "Начать"</div>' +
+        '<div class="btn-row">' +
+            '<button type="button" class="g-btn g-btn-start" id="mStartBtn" onclick="startMinesGame()">Начать</button>' +
+            '<button type="button" class="g-btn g-btn-co" id="mCashBtn" onclick="cashoutMines()" disabled>Забрать</button>' +
+        '</div>' +
+    '</div>' +
+    '<div class="game-field-panel">' +
+        '<div class="mines-grid" id="mGrid"></div>' +
+    '</div>';
+    
+    buildMinesGrid();
+    console.log('💣 Mines game built successfully');
+}
+
+function setMInp(v) {
+    var inp = document.getElementById('mInp');
+    if(inp) inp.value = v;
+}
+
+function buildMinesGrid() {
+    var grid = document.getElementById('mGrid');
+    if(!grid) return;
+    
+    grid.innerHTML = '';
+    
+    for(var i = 0; i < 25; i++) {
+        var tile = document.createElement('div');
+        tile.className = 'm-cell';
+        tile.dataset.idx = i;
+        
+        applyMinesTileState(tile, i);
+        grid.appendChild(tile);
+    }
+}
+
+function applyMinesTileState(tile, idx) {
+    tile.className = 'm-cell';
+    tile.innerHTML = '';
+    tile.onclick = null;
+    
+    var isRevealed = mState.revealed.indexOf(idx) !== -1;
+    var isMine = mState.minePositions.indexOf(idx) !== -1;
+    
+    if(mState.gameOver) {
+        if(isMine) {
+            tile.classList.add('open', 'bomb');
+            tile.innerHTML = '💣';
+        } else {
+            tile.classList.add('open', 'gem');
+            tile.innerHTML = '💎';
+        }
+    } else if(mState.active) {
+        if(isRevealed) {
+            if(isMine) {
+                tile.classList.add('open', 'bomb');
+                tile.innerHTML = '💣';
+            } else {
+                tile.classList.add('open', 'gem');
+                tile.innerHTML = '💎';
+            }
+        } else {
+            tile.classList.add('can');
+            (function(index) {
+                tile.onclick = function() { handleMinesClick(index); };
+            })(idx);
+        }
+    }
+}
+
+function startMinesGame() {
+    var bet = parseInt(document.getElementById('mInp').value);
+    var numM = parseInt(document.getElementById('mNumInp').value);
+    
+    if(bet > balance) {
+        showMMsg('Недостаточно!', 'lose');
+        return;
+    }
+    if(bet < 1 || numM < 1 || numM > 24) return;
+    
+    mState.bet = bet;
+    mState.numMines = numM;
+    mState.revealed = [];
+    mState.active = true;
+    mState.gameOver = false;
+    mState.minePositions = [];
+    
+    while(mState.minePositions.length < numM) {
+        var pos = Math.floor(Math.random() * 25);
+        if(mState.minePositions.indexOf(pos) === -1) {
+            mState.minePositions.push(pos);
+        }
+    }
+    
+    balance -= bet;
+    saveAll();
+    refreshAllBalance();
+    
+    var startBtn = document.getElementById('mStartBtn');
+    var cashBtn = document.getElementById('mCashBtn');
+    
+    if(startBtn) startBtn.textContent = 'Новая игра';
+    if(cashBtn) cashBtn.disabled = false;
+    
+    updateMinesInfo();
+    buildMinesGrid();
+    showMMsg('Открывай клетки!', 'info');
+    
+    console.log('💣 Mines game started with bet:', bet, 'and mines:', numM);
+}
+
+function handleMinesClick(idx) {
+    if(!mState.active || mState.gameOver) return;
+    if(mState.revealed.indexOf(idx) !== -1) return;
+    
+    var isMine = mState.minePositions.indexOf(idx) !== -1;
+    mState.revealed.push(idx);
+    
+    if(isMine) {
+        mState.active = false;
+        mState.gameOver = true;
+        showMMsg('💥 МИНА! -' + formatBal(mState.bet), 'lose');
+        
+        stats.games++;
+        stats.lost += mState.bet;
+        stats.profit -= mState.bet;
+        saveAll();
+        refreshStats();
+        
+        var cashBtn = document.getElementById('mCashBtn');
+        if(cashBtn) cashBtn.disabled = true;
+        
+        buildMinesGrid();
+    } else {
+        updateMinesInfo();
+        buildMinesGrid();
+        showMMsg('✅ ' + mState.revealed.length + ' открыто', 'info');
+    }
+}
+
+function cashoutMines() {
+    if(!mState.active || mState.revealed.length === 0) return;
+    
+    var tg = 25 - mState.numMines;
+    var rev = mState.revealed.length;
+    var mult = parseFloat((1 + (rev / tg) * rev * 0.5).toFixed(2));
+    var win = Math.floor(mState.bet * mult);
+    
+    balance += win;
+    saveAll();
+    refreshAllBalance();
+    
+    stats.games++;
+    stats.won += win;
+    stats.profit += win - mState.bet;
+    saveAll();
+    refreshStats();
+    
+    mState.active = false;
+    mState.gameOver = true;
+    
+    showMMsg('💰 +' + formatBal(win) + ' (x' + mult + ')', 'win');
+    
+    var cashBtn = document.getElementById('mCashBtn');
+    if(cashBtn) cashBtn.disabled = true;
+    
+    buildMinesGrid();
+}
+
+function updateMinesInfo() {
+    var tg = 25 - mState.numMines;
+    var rev = mState.revealed.length;
+    var mult = parseFloat((1 + (rev / tg) * rev * 0.5).toFixed(2));
+    
+    var revDisp = document.getElementById('mRevDisp');
+    var multDisp = document.getElementById('mMultDisp');
+    var potDisp = document.getElementById('mPotDisp');
+    
+    if(revDisp) revDisp.textContent = rev;
+    if(multDisp) multDisp.textContent = 'x' + mult.toFixed(2);
+    if(potDisp) potDisp.textContent = formatBal(Math.floor(mState.bet * mult));
+}
+
+function showMMsg(txt, tp) {
+    var el = document.getElementById('mMsg');
+    if(el) {
+        el.textContent = txt;
+        el.className = 'msg-bar show ' + tp;
+    }
+}
+
+
+// ============================================================
+// ==================== CRASH GAME ============================
+// ============================================================
+var cState = {
+    bet: 0,
+    value: 1,
+    crashPoint: 0,
+    interval: null,
+    countInterval: null,
+    history: [],
+    canvas: null,
+    ctx: null,
+    phase: 'idle'
+};
+
+function buildCrashGame() {
+    cState.phase = 'idle';
+    stopCrashLoop();
+    
+    var c = document.getElementById('crashContent');
+    if(!c) {
+        console.error('Crash content container not found!');
+        return;
+    }
+    
+    c.innerHTML = '<div class="game-control-panel">' +
+        '<div class="bet-panel">' +
+            '<div class="bet-input-wrap"><input type="number" class="bet-inp" id="cInp" value="10" min="1" max="' + balance + '"></div>' +
+            '<div class="chip-row">' +
+                '<button type="button" class="chip" onclick="setCInp(10)">10</button>' +
+                '<button type="button" class="chip" onclick="setCInp(50)">50</button>' +
+                '<button type="button" class="chip" onclick="setCInp(100)">100</button>' +
+                '<button type="button" class="chip" onclick="setCInp(500)">500</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="msg-bar info show" id="cMsg">Нажми "Запустить" для обратного отсчёта!</div>' +
+        '<div class="btn-row">' +
+            '<button type="button" class="g-btn g-btn-start" id="cStartBtn" onclick="startCountdown()">Запустить</button>' +
+            '<button type="button" class="g-btn g-btn-co" id="cCashBtn" onclick="cashoutCrash()" disabled>Забрать</button>' +
+        '</div>' +
+        '<div class="hist-box">' +
+            '<div class="hist-title">Последние множители</div>' +
+            '<div class="hist-chips" id="cHistList"></div>' +
+        '</div>' +
+    '</div>' +
+    '<div class="game-field-panel">' +
+        '<div class="crash-chart-area" id="crashChartArea">' +
+            '<div class="countdown-overlay hidden" id="countdownOverlay">' +
+                '<div class="countdown-number" id="countNum">5</div>' +
+                '<div class="countdown-label">СТАРТ ЧЕРЕЗ</div>' +
+            '</div>' +
+            '<div class="crash-mult-display flying" id="cMultEl">1.00x</div>' +
+            '<div class="rocket-el" id="cRocket">🚀</div>' +
+            '<canvas class="crash-canvas" id="cCvs"></canvas>' +
+        '</div>' +
+    '</div>';
+    
+    cState.canvas = document.getElementById('cCvs');
+    if(cState.canvas) {
+        cState.ctx = cState.canvas.getContext('2d');
+    }
+    
+    resizeCCanvas();
+    generateCHistory();
+    renderCHistory();
+    
+    console.log('🚀 Crash game built successfully');
+}
+
+function setCInp(v) {
+    var inp = document.getElementById('cInp');
+    if(inp) inp.value = v;
+}
+
+function resizeCCanvas() {
+    if(!cState.canvas) return;
+    var box = cState.canvas.parentElement;
+    if(box) {
+        cState.canvas.width = box.offsetWidth;
+        cState.canvas.height = box.offsetHeight;
+    }
+}
+
+function generateCHistory() {
+    cState.history = [];
+    
+    for(var i = 0; i < 14; i++) {
+        var r = Math.random();
+        var v;
+        
+        if(r < 0.45) v = (1 + Math.random() * 1.5).toFixed(2);
+        else if(r < 0.75) v = (2.5 + Math.random() * 2.5).toFixed(2);
+        else if(r < 0.92) v = (5 + Math.random() * 5).toFixed(2);
+        else v = (10 + Math.random() * 18).toFixed(2);
+        
+        cState.history.push(parseFloat(v));
+    }
+}
+
+function renderCHistory() {
+    var list = document.getElementById('cHistList');
+    if(!list) return;
+    
+    list.innerHTML = '';
+    
+    for(var i = 0; i < cState.history.length; i++) {
+        var v = cState.history[i];
+        var chip = document.createElement('span');
+        chip.className = 'h-chip';
+        chip.textContent = v.toFixed(2) + 'x';
+        
+        if(v >= 5) chip.classList.add('hi');
+        else if(v <= 1.5) chip.classList.add('lo');
+        else chip.classList.add('md');
+        
+        list.appendChild(chip);
+    }
+}
+
+function drawCCurve(val, status) {
+    if(!cState.ctx || !cState.canvas) return;
+    
+    var w = cState.canvas.width;
+    var h = cState.canvas.height;
+    
+    cState.ctx.clearRect(0, 0, w, h);
+    
+    cState.ctx.strokeStyle = 'rgba(139,92,246,0.07)';
+    cState.ctx.lineWidth = 1;
+    
+    for(var i = 1; i <= 5; i++) {
+        var y = h - (h * i / 5);
+        cState.ctx.beginPath();
+        cState.ctx.moveTo(0, y);
+        cState.ctx.lineTo(w, y);
+        cState.ctx.stroke();
+    }
+    
+    var pts = [];
+    var mv = Math.max(val, 2.2);
+    
+    for(var t = 0; t <= 1; t += 0.015) {
+        var v = Math.pow(Math.E, t * Math.log(mv));
+        var x = w * t;
+        var y = h - (Math.min(v, mv) / mv) * h * 0.82 - 22;
+        pts.push({ x: x, y: y, v: v });
+    }
+    
+    if(pts.length > 1) {
+        cState.ctx.beginPath();
+        cState.ctx.moveTo(pts[0].x, pts[0].y);
+        
+        for(var i = 1; i < pts.length; i++) {
+            cState.ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        
+        var color = '#22c55e';
+        if(status === 'crashed') color = '#ef4444';
+        else if(status === 'cashed') color = '#06b6d4';
+        
+        cState.ctx.strokeStyle = color;
+        cState.ctx.lineWidth = 3;
+        cState.ctx.lineCap = 'round';
+        cState.ctx.lineJoin = 'round';
+        cState.ctx.shadowColor = color;
+        cState.ctx.shadowBlur = 10;
+        cState.ctx.stroke();
+        cState.ctx.shadowBlur = 0;
+    }
+    
+    var rocket = document.getElementById('cRocket');
+    if(rocket && pts.length > 0) {
+        var lp = pts[pts.length - 1];
+        rocket.style.left = lp.x + 'px';
+        rocket.style.top = lp.y + 'px';
+        rocket.style.transform = 'translate(-50%,-50%)rotate(-48deg)';
+    }
+}
+
+function startCountdown() {
+    var bet = parseInt(document.getElementById('cInp').value);
+    
+    if(bet > balance) {
+        showCMsg('Недостаточно!', 'lose');
+        return;
+    }
+    if(bet < 1) return;
+    
+    cState.bet = bet;
+    cState.value = 1;
+    cState.phase = 'countdown';
+    
+    balance -= bet;
+    saveAll();
+    refreshAllBalance();
+    
+    var r = Math.random();
+    if(r < 0.5) cState.crashPoint = 1 + Math.random() * 2;
+    else if(r < 0.78) cState.crashPoint = 3 + Math.random() * 3;
+    else if(r < 0.93) cState.crashPoint = 6 + Math.random() * 5;
+    else cState.crashPoint = 11 + Math.random() * 18;
+    
+    var startBtn = document.getElementById('cStartBtn');
+    var cashBtn = document.getElementById('cCashBtn');
+    
+    if(startBtn) startBtn.disabled = true;
+    if(cashBtn) cashBtn.disabled = true;
+    
+    var overlay = document.getElementById('countdownOverlay');
+    var countNum = document.getElementById('countNum');
+    
+    if(overlay) overlay.classList.remove('hidden');
+    
+    var count = 5;
+    if(countNum) countNum.textContent = count;
+    
+    cState.countInterval = setInterval(function() {
+        count--;
+        
+        if(count > 0) {
+            if(countNum) countNum.textContent = count;
+        } else {
+            clearInterval(cState.countInterval);
+            cState.countInterval = null;
+            if(overlay) overlay.classList.add('hidden');
+            startFlying();
+        }
+    }, 1000);
+    
+    showCMsg('⏳ Обратный отсчёт...', 'info');
+}
+
+function startFlying() {
+    cState.phase = 'flying';
+    resizeCCanvas();
+    
+    var disp = document.getElementById('cMultEl');
+    if(disp) {
+        disp.textContent = '1.00x';
+        disp.className = 'crash-mult-display flying';
+    }
+    
+    var cashBtn = document.getElementById('cCashBtn');
+    if(cashBtn) cashBtn.disabled = false;
+    
+    showCMsg('🚀 ЛЕТИТ! Забирай когда хочешь!', 'info');
+    
+    var st = Date.now();
+    
+    cState.interval = setInterval(function() {
+        var el = (Date.now() - st) / 1000;
+        cState.value = parseFloat(Math.pow(Math.E, el * 0.15).toFixed(2));
+        
+        if(disp) disp.textContent = cState.value.toFixed(2) + 'x';
+        
+        drawCCurve(cState.value, 'flying');
+        
+        if(cState.value >= cState.crashPoint) {
+            crashHappen(false);
+        }
+    }, 50);
+}
+
+function crashHappen(wasCashed) {
+    if(cState.interval) {
+        clearInterval(cState.interval);
+        cState.interval = null;
+    }
+    cState.phase = 'ended';
+    
+    var disp = document.getElementById('cMultEl');
+    
+    if(wasCashed) {
+        if(disp) {
+            disp.textContent = cState.value.toFixed(2) + 'x ✓';
+            disp.className = 'crash-mult-display cashed';
+        }
+        drawCCurve(cState.value, 'cashed');
+        showCMsg('✅ Ты забрал! Ракета упала на x' + cState.value.toFixed(2), 'win');
+    } else {
+        if(disp) {
+            disp.textContent = cState.value.toFixed(2) + 'x 💥';
+            disp.className = 'crash-mult-display crashed';
+        }
+        drawCCurve(cState.value, 'crashed');
+        showCMsg('💥 КРАШ x' + cState.value.toFixed(2) + '! -' + formatBal(cState.bet), 'lose');
+        
+        stats.games++;
+        stats.lost += cState.bet;
+        stats.profit -= cState.bet;
+        saveAll();
+        refreshStats();
+    }
+    
+    cState.history.unshift(parseFloat(cState.value.toFixed(2)));
+    if(cState.history.length > 14) cState.history.pop();
+    renderCHistory();
+    
+    setTimeout(function() {
+        var startBtn = document.getElementById('cStartBtn');
+        var cashBtn = document.getElementById('cCashBtn');
+        
+        if(startBtn) {
+            startBtn.disabled = false;
+            startBtn.textContent = 'Новая игра';
+        }
+        if(cashBtn) cashBtn.disabled = true;
+        
+        showCMsg('Нажми "Новая игра" для повторного запуска!', 'info');
+    }, wasCashed ? 1500 : 1000);
+}
+
+function cashoutCrash() {
+    if(cState.phase !== 'flying' || !cState.interval) return;
+    
+    var win = Math.floor(cState.bet * cState.value);
+    
+    balance += win;
+    saveAll();
+    refreshAllBalance();
+    
+    stats.games++;
+    stats.won += win;
+    stats.profit += win - cState.bet;
+    saveAll();
+    refreshStats();
+    
+    var cashBtn = document.getElementById('cCashBtn');
+    if(cashBtn) cashBtn.disabled = true;
+    
+    showCMsg('💰 ЗАБРАЛ! +' + formatBal(win) + ' (x' + cState.value.toFixed(2) + ') Ждём падения...', 'win');
+}
+
+function stopCrashLoop() {
+    if(cState.interval) {
+        clearInterval(cState.interval);
+        cState.interval = null;
+    }
+    if(cState.countInterval) {
+        clearInterval(cState.countInterval);
+        cState.countInterval = null;
+    }
+}
+
+function showCMsg(txt, tp) {
+    var el = document.getElementById('cMsg');
+    if(el) {
+        el.textContent = txt;
+        el.className = 'msg-bar show ' + tp;
+    }
+}
+
+window.addEventListener('resize', function() {
+    if(document.getElementById('crashPage') && document.getElementById('crashPage').classList.contains('active')) {
+        resizeCCanvas();
+    }
+});
+
+console.log('%c🎮 LuckyPL Loaded Successfully!', 'color:#8b5cf6;font-size:22px;font-weight:bold;');
+</script>
+</body>
+</html>
